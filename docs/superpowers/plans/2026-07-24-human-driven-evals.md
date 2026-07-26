@@ -1,5 +1,21 @@
 # Human-Driven Evals Implementation Plan
 
+> ## ⚠️ SUPERSEDED (2026-07-26) — do not execute this plan.
+>
+> Replaced by [`docs/plans/2026-07-26-collaborative-build-plan.md`](../../plans/2026-07-26-collaborative-build-plan.md).
+>
+> This plan assumed fully-autonomous subagent execution of every task. The project is now a
+> two-person collaborative build in which the human hand-writes the agent under evaluation
+> (ADR-0002), so a plan that inlines finished implementations is the wrong artifact.
+>
+> **Void:** Phase 2 (seeded critiques — no second annotator), Phase 6 (session model), Phase 8
+> (deploy and per-visitor cost guardrails), and every reference to Postgres/Neon/Vercel.
+> **Still broadly valid, and worth mining when the corresponding issues come up:** Phase 1
+> (domain types), Phase 3 (DSL AST, interpreter, renderer), Phase 4 (scoring and Cohen's κ),
+> Phase 5 (the three analysis agents), and the Task 5.3 vertical-slice gate.
+>
+> The original execution-mode header follows, and no longer applies.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a publicly-deployed demo where a human labels real agent runs, an analysis agent derives a failure taxonomy, the human ratifies it, judges are synthesized per ratified mode, and alignment against held-out human labels drives a human-gated improvement loop.
