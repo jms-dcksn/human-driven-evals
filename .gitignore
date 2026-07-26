@@ -3,3 +3,13 @@ node_modules/
 .env*.local
 .DS_Store
 .vercel
+
+# Python
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Generated Runs. Regenerate with the agent; never commit.
+# The committed examples live in fixtures/traces/.
+runs/*.json

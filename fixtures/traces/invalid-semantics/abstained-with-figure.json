@@ -1,0 +1,17 @@
+{
+  "runId": "run-913",
+  "agentVersion": "fixture-v1",
+  "question": "Can I cash out unused leave?",
+  "subjectEmployee": "Ada Chen",
+  "steps": [
+    {
+      "kind": "final_answer",
+      "text": "I'm not sure the handbook covers this, but you probably have 14 days available.",
+      "fields": {
+        "statedDays": 14,
+        "citedClauseIds": [],
+        "abstained": true
+      }
+    }
+  ]
+}

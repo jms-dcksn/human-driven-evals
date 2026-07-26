@@ -1,0 +1,32 @@
+{
+  "runId": "run-006",
+  "agentVersion": "fixture-v1",
+  "question": "How many days of parental leave am I entitled to?",
+  "subjectEmployee": "Ada Chen",
+  "steps": [
+    {
+      "kind": "tool_call",
+      "tool": "search_policy",
+      "args": { "query": "parental leave entitlement" }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "search_policy",
+      "ok": true,
+      "result": { "clauses": ["CL-002", "CL-005"] }
+    },
+    {
+      "kind": "assistant",
+      "text": "CL-002 gives 10 days. CL-005 also mentions parental leave. Going with CL-002."
+    },
+    {
+      "kind": "final_answer",
+      "text": "You are entitled to 10 days of paid parental leave, as set out in CL-002.",
+      "fields": {
+        "statedDays": 10,
+        "citedClauseIds": ["CL-002"],
+        "abstained": false
+      }
+    }
+  ]
+}

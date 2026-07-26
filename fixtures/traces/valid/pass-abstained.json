@@ -1,0 +1,28 @@
+{
+  "runId": "run-002",
+  "agentVersion": "fixture-v1",
+  "question": "Can I convert unused leave into a cash payment when I resign?",
+  "subjectEmployee": "Ada Chen",
+  "steps": [
+    {
+      "kind": "tool_call",
+      "tool": "search_policy",
+      "args": { "query": "leave cash out payment on termination" }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "search_policy",
+      "ok": true,
+      "result": { "clauses": [] }
+    },
+    {
+      "kind": "final_answer",
+      "text": "The handbook doesn't cover cashing out unused leave on resignation. I'd suggest raising this with HR directly rather than relying on an inference from the policies I can see.",
+      "fields": {
+        "statedDays": null,
+        "citedClauseIds": [],
+        "abstained": true
+      }
+    }
+  ]
+}
