@@ -40,18 +40,24 @@ def _path(error: ValidationError) -> str:
     return "/".join(str(p) for p in error.absolute_path) or "<root>"
 
 
-def _is_discriminator_mismatch(error: ValidationError) -> bool:
-    """True when a sub-error is just 'this isn't the branch you wanted'."""
-    return list(error.relative_path)[:1] == ["kind"] and error.validator == "const"
+#: Step branches are keyed by `kind`, and `tool_result` fans out again by `tool`. Order matters —
+#: `tool` is only meaningful once `kind` has narrowed the branches to the tool_result ones.
+DISCRIMINATORS = ("kind", "tool")
+
+
+def _mismatch_on(error: ValidationError, key: str) -> bool:
+    """True when a sub-error is just 'this isn't the branch you wanted', per discriminator."""
+    return error.validator == "const" and list(error.relative_path)[:1] == [key]
 
 
 def _explain(error: ValidationError) -> list[str]:
     """Turn one validation error into readable messages.
 
     A Step that fails every branch of the `oneOf` reports the useless "is not valid under any
-    of the given schemas". Steps carry a `kind` discriminator, so the intended branch is
-    knowable: discard branches rejected on `kind` alone and report what the surviving branch
-    actually objected to.
+    of the given schemas". Steps carry discriminators, so the intended branch is knowable:
+    narrow the branches one discriminator at a time, and report what the surviving branch
+    actually objected to. If a discriminator eliminates every remaining branch, that
+    discriminator's value is itself the problem — name it and list what was expected.
     """
     if not error.context:
         return [f"{_path(error)}: {error.message}"]
@@ -59,28 +65,20 @@ def _explain(error: ValidationError) -> list[str]:
     branches: dict[int, list[ValidationError]] = {}
     for sub in error.context:
         branches.setdefault(sub.schema_path[0], []).append(sub)
+    candidates = list(branches.values())
 
-    surviving = [
-        errs
-        for errs in branches.values()
-        if not any(_is_discriminator_mismatch(e) for e in errs)
-    ]
+    for key in DISCRIMINATORS:
+        surviving = [errs for errs in candidates if not any(_mismatch_on(e, key) for e in errs)]
+        if not surviving:
+            expected = sorted(
+                {e.validator_value for errs in candidates for e in errs if _mismatch_on(e, key)}
+            )
+            found = error.instance.get(key) if isinstance(error.instance, dict) else None
+            return [f"{_path(error)}: unknown {key} {found!r}; expected one of {expected}"]
+        candidates = surviving
 
-    if len(surviving) == 1:
-        return [f"{_path(sub)}: {sub.message}" for sub in surviving[0]]
-
-    # No branch matched the discriminator at all — the kind itself is wrong.
-    kinds = sorted(
-        {
-            e.validator_value
-            for errs in branches.values()
-            for e in errs
-            if _is_discriminator_mismatch(e)
-        }
-    )
-    if kinds:
-        found = error.instance.get("kind") if isinstance(error.instance, dict) else None
-        return [f"{_path(error)}: unknown kind {found!r}; expected one of {kinds}"]
+    if len(candidates) == 1:
+        return [f"{_path(sub)}: {sub.message}" for sub in candidates[0]]
 
     best = best_match([error])
     return [f"{_path(best)}: {best.message}"] if best else [f"{_path(error)}: {error.message}"]

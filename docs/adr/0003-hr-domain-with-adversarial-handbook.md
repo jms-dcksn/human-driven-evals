@@ -11,8 +11,8 @@ generated Questions, and the difficulty lives entirely in the Handbook and the R
 Two properties decided the domain, and neither is the one the original spec cited.
 
 **Arithmetic.** HR leave involves accrued, booked, and remaining balances, so at least one
-Failure Mode is mechanically checkable from Trace fields (`stated_days` against the value
-the tool returned). This is what makes a DSL Judge worth building at all — and therefore
+Failure Mode is mechanically checkable from Trace fields (`statedDays` against the
+`remaining` the tool returned). This is what makes a DSL Judge worth building at all — and therefore
 what makes the Binding Trace and the live-tuning interaction possible. A GL coding agent's
 output is enum-match and prose; its DSL Judge would be `code == expected`, which is
 untunable, and the most technically interesting third of the project would have no reason
@@ -20,7 +20,8 @@ to exist.
 
 **Two sources.** The agent reads both a Handbook and an Employee Record, which yields a
 Failure Mode a single-document lookup structurally cannot produce: the right policy applied
-to the wrong Employee Record. Undetectable from the Handbook alone.
+to the wrong Employee Record. Undetectable from the Handbook alone — and detectable only by
+`employeeId`, never by name, since colliding names are exactly what makes H4 hard.
 
 ## Considered options
 

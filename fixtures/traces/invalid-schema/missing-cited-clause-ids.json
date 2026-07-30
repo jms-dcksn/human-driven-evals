@@ -2,7 +2,7 @@
   "runId": "run-902",
   "agentVersion": "fixture-v1",
   "question": "How many leave days do I have left?",
-  "subjectEmployee": "Ada Chen",
+  "subjectEmployeeId": "EMP-001",
   "steps": [
     {
       "kind": "final_answer",

@@ -33,6 +33,13 @@ through a shared build would let refactors on either side break the other for no
   the committed artifact is not stale, and the shared fixtures under `fixtures/traces/` are
   still parsed by both suites — they now catch *semantic* divergence, which JSON Schema cannot
   express and which is therefore genuinely implemented twice.
+- **The contract covers tool result payloads, not just the envelope.** Every DSL Judge reads its
+  ground truth out of a tool `result`, so leaving those payloads free-form would have moved the
+  drift one level down instead of removing it: an agent renaming `remaining` would stay
+  schema-valid while the Judge built against it silently stopped firing. Tool names are an enum
+  and each tool's result shape is locked, which means **adding a tool or changing what one
+  returns is a contract change** — deliberate, and the reason ADR-0003 fixes the source count at
+  two.
 - The schema must be locked before either side writes code, because it is the only thing
   keeping two people building in parallel from diverging.
 - The harness can be built entirely against fixtures before a single real Run exists, which

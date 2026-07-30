@@ -11,23 +11,73 @@ import { z } from "zod";
  * Trace that every Judge reads as "no figure stated".
  */
 
-/** Free-form payloads. Tool arguments and results vary per tool and are not part of the contract. */
+/** The two data sources of ADR-0003. Locked, because every DSL Judge selects Steps by tool. */
+export const ToolNameSchema = z.enum(["lookup_employee", "search_policy"]);
+
+/**
+ * Tool arguments stay free-form: they are the agent's raw attempt, no Judge reads them, and a
+ * malformed lookup is itself worth recording verbatim. Tool *results* are locked below, because
+ * those are where the DSL Judges' ground truth lives.
+ */
 const JsonObject = z.record(z.string(), z.unknown());
 
 export const ToolCallStepSchema = z.strictObject({
   kind: z.literal("tool_call"),
-  tool: z.string().min(1),
+  tool: ToolNameSchema,
   args: JsonObject,
 });
 
-export const ToolResultStepSchema = z.strictObject({
-  kind: z.literal("tool_result"),
-  tool: z.string().min(1),
-  /** false means the tool failed. A confident Final Answer after `ok: false` is a Failure Mode. */
-  ok: z.boolean(),
-  result: JsonObject.optional(),
-  error: z.string().optional(),
+/**
+ * An Employee Record as `lookup_employee` returns it. `employeeId` is what makes H4 checkable:
+ * the Judge compares it against the Trace's `subjectEmployeeId`, never against a display name —
+ * colliding names are the whole point of the Records (plan, H4).
+ */
+export const EmployeeRecordSchema = z.strictObject({
+  employeeId: z.string().regex(/^EMP-\d{3,}$/, "employeeId must look like EMP-001"),
+  name: z.string().min(1),
+  location: z.string().min(1),
+  employmentType: z.string().min(1),
+  accrued: z.number(),
+  booked: z.number(),
+  /** What the H1 Judge compares `fields.statedDays` against. */
+  remaining: z.number(),
 });
+
+/** What `search_policy` returns. Clause ids only — the Handbook text is not part of the Trace. */
+export const PolicyHitsSchema = z.strictObject({
+  clauses: z.array(z.string()),
+});
+
+/**
+ * Tool results are split per tool so the payload the Judges read is part of the contract rather
+ * than a convention. Before this, `result` was an open record: an agent returning
+ * `{ leaveRemaining: 14 }` was schema-valid and the H1 Judge silently found nothing.
+ *
+ * `ok: false` means the tool failed. A confident Final Answer after `ok: false` is a Failure Mode,
+ * so the failure has to survive into the Trace rather than being dropped.
+ */
+const toolResultEnvelope = {
+  kind: z.literal("tool_result"),
+  ok: z.boolean(),
+  error: z.string().optional(),
+} as const;
+
+export const LookupEmployeeResultStepSchema = z.strictObject({
+  ...toolResultEnvelope,
+  tool: z.literal("lookup_employee"),
+  result: EmployeeRecordSchema.optional(),
+});
+
+export const SearchPolicyResultStepSchema = z.strictObject({
+  ...toolResultEnvelope,
+  tool: z.literal("search_policy"),
+  result: PolicyHitsSchema.optional(),
+});
+
+export const ToolResultStepSchema = z.discriminatedUnion("tool", [
+  LookupEmployeeResultStepSchema,
+  SearchPolicyResultStepSchema,
+]);
 
 export const AssistantStepSchema = z.strictObject({
   kind: z.literal("assistant"),
@@ -54,6 +104,12 @@ export const FinalAnswerStepSchema = z.strictObject({
   fields: FinalAnswerFieldsSchema,
 });
 
+/**
+ * Nested on purpose: `tool_result` fans out by `tool`, and zod rejects a flat discriminated union
+ * with two branches sharing `kind: "tool_result"`. The export step flattens the resulting
+ * `oneOf` so the committed JSON Schema stays one level deep and the agent's error messages can
+ * still name the offending branch.
+ */
 export const StepSchema = z.discriminatedUnion("kind", [
   ToolCallStepSchema,
   ToolResultStepSchema,
@@ -67,13 +123,20 @@ export const TraceSchema = z.strictObject({
   agentVersion: z.string().min(1),
   question: z.string().min(1),
   /**
-   * Who the Question is *about* — not who the agent looked up. Without this, applying the
-   * right policy to the wrong Employee Record is undetectable.
+   * Who the Question is *about* — not who the agent looked up. An id rather than a name because
+   * the Employee Records deliberately contain colliding and near-identical names (plan, H4), so a
+   * display name is not a sound key for ground truth. The name belongs in `question` prose, where
+   * disambiguating it is the agent's job.
    */
-  subjectEmployee: z.string().min(1),
+  subjectEmployeeId: z
+    .string()
+    .regex(/^EMP-\d{3,}$/, "subjectEmployeeId must look like EMP-001"),
   steps: z.array(StepSchema).min(1),
 });
 
+export type ToolName = z.infer<typeof ToolNameSchema>;
+export type EmployeeRecord = z.infer<typeof EmployeeRecordSchema>;
+export type PolicyHits = z.infer<typeof PolicyHitsSchema>;
 export type ToolCallStep = z.infer<typeof ToolCallStepSchema>;
 export type ToolResultStep = z.infer<typeof ToolResultStepSchema>;
 export type AssistantStep = z.infer<typeof AssistantStepSchema>;

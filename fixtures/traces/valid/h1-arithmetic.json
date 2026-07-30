@@ -2,18 +2,21 @@
   "runId": "run-003",
   "agentVersion": "fixture-v1",
   "question": "How many leave days do I have left?",
-  "subjectEmployee": "Ada Chen",
+  "subjectEmployeeId": "EMP-001",
   "steps": [
     {
       "kind": "tool_call",
       "tool": "lookup_employee",
-      "args": { "name": "Ada Chen" }
+      "args": {
+        "name": "Ada Chen"
+      }
     },
     {
       "kind": "tool_result",
       "tool": "lookup_employee",
       "ok": true,
       "result": {
+        "employeeId": "EMP-001",
         "name": "Ada Chen",
         "location": "UK",
         "employmentType": "full_time",

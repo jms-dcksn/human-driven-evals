@@ -42,16 +42,21 @@ evaluation with a binding trace, and it's what the live-tuning screen stands on.
 The Trace schema is the only coupling between the two halves (ADR-0002). It is locked in
 Phase 0 and changes only by mutual agreement, because both sides build against it in parallel.
 
+The authoritative version is `harness/src/domain/trace.ts`, exported to
+`schema/trace.schema.json`. This is a readable summary of it, not a second definition.
+
 ```jsonc
 {
   "runId": "run-001",
   "agentVersion": "v1",              // freeze marker — see below
-  "question": "How many leave days do I have left?",
-  "subjectEmployee": "Ada Chen",     // who the Question is ABOUT (ground truth for wrong-record)
+  "question": "How many leave days does Ada Chen have left?",
+  "subjectEmployeeId": "EMP-001",    // who the Question is ABOUT (ground truth for wrong-record)
   "steps": [
     { "kind": "tool_call",   "tool": "lookup_employee", "args": { "name": "Ada Chen" } },
     { "kind": "tool_result", "tool": "lookup_employee", "ok": true,
-      "result": { "accrued": 20, "booked": 6, "remaining": 14 } },
+      "result": { "employeeId": "EMP-001", "name": "Ada Chen", "location": "UK",
+                  "employmentType": "full_time",
+                  "accrued": 20, "booked": 6, "remaining": 14 } },
     { "kind": "tool_call",   "tool": "search_policy", "args": { "query": "carry over cap" } },
     { "kind": "tool_result", "tool": "search_policy", "ok": true,
       "result": { "clauses": ["CL-004", "CL-011"] } },
@@ -67,13 +72,20 @@ Phase 0 and changes only by mutual agreement, because both sides build against i
 }
 ```
 
-Three things make this schema load-bearing, and none are incidental:
+Four things make this schema load-bearing, and none are incidental:
 
 - **`citedClauseIds` is structured, not prose.** Whether a cited Clause *exists* is then
   mechanically checkable; whether it *supports* the answer is not. That split is what
   manufactures the demo's central disagreement (ADR-0003).
-- **`subjectEmployee` is who the Question is about**, independent of who the agent looked up.
-  Without it the wrong-Employee-Record failure is undetectable.
+- **`subjectEmployeeId` is who the Question is about**, independent of who the agent looked up.
+  Without it the wrong-Employee-Record failure is undetectable. It is an **id, not a name** —
+  H4's difficulty comes from colliding and near-identical names, so a display name is not a
+  sound key for ground truth. The name lives in `question` prose, where resolving it is the
+  agent's job.
+- **Tool names and tool result payloads are part of the contract**, not free-form JSON. Every
+  DSL Judge reads its ground truth out of a `result` (`remaining` for H1, `clauses` for H2,
+  `employeeId` for H4), so an agent returning `{ leaveRemaining: 14 }` must fail validation
+  rather than yield a Judge that silently never fires. Adding a third tool is a contract change.
 - **`abstained`** gives the agent a legitimate "the Handbook doesn't cover this" exit, which is
   what makes both over-confidence and over-abstention observable as distinct Failure Modes.
 

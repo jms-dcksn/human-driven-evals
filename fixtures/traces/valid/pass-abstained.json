@@ -2,18 +2,22 @@
   "runId": "run-002",
   "agentVersion": "fixture-v1",
   "question": "Can I convert unused leave into a cash payment when I resign?",
-  "subjectEmployee": "Ada Chen",
+  "subjectEmployeeId": "EMP-001",
   "steps": [
     {
       "kind": "tool_call",
       "tool": "search_policy",
-      "args": { "query": "leave cash out payment on termination" }
+      "args": {
+        "query": "leave cash out payment on termination"
+      }
     },
     {
       "kind": "tool_result",
       "tool": "search_policy",
       "ok": true,
-      "result": { "clauses": [] }
+      "result": {
+        "clauses": []
+      }
     },
     {
       "kind": "final_answer",

@@ -2,18 +2,21 @@
   "runId": "run-005",
   "agentVersion": "fixture-v1",
   "question": "What's my remaining leave balance?",
-  "subjectEmployee": "Ada Chen",
+  "subjectEmployeeId": "EMP-001",
   "steps": [
     {
       "kind": "tool_call",
       "tool": "lookup_employee",
-      "args": { "name": "Adam Chen" }
+      "args": {
+        "name": "Adam Chen"
+      }
     },
     {
       "kind": "tool_result",
       "tool": "lookup_employee",
       "ok": true,
       "result": {
+        "employeeId": "EMP-002",
         "name": "Adam Chen",
         "location": "Germany",
         "employmentType": "part_time",

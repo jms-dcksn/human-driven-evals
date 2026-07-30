@@ -1,0 +1,24 @@
+{
+  "runId": "run-905",
+  "agentVersion": "fixture-v1",
+  "question": "How many leave days do I have left?",
+  "subjectEmployeeId": "EMP-001",
+  "steps": [
+    {
+      "kind": "tool_call",
+      "tool": "get_handbook",
+      "args": {
+        "section": "leave"
+      }
+    },
+    {
+      "kind": "final_answer",
+      "text": "You have 14 days remaining.",
+      "fields": {
+        "statedDays": 14,
+        "citedClauseIds": [],
+        "abstained": false
+      }
+    }
+  ]
+}

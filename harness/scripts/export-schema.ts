@@ -12,6 +12,37 @@ import { TraceSchema } from "../src/domain/trace.js";
 
 const OUT = fileURLToPath(new URL("../../schema/trace.schema.json", import.meta.url));
 
+/**
+ * Collapses `oneOf: [{ oneOf: [A, B] }, C]` into `oneOf: [A, B, C]`.
+ *
+ * `tool_result` fans out by `tool` inside a union already discriminated by `kind`, which zod can
+ * only express by nesting. Nesting is safe here — the branches are mutually exclusive on their
+ * `kind`/`tool` consts, so exactly-one-match is unchanged — but the agent's validator resolves a
+ * failing union by looking one level down at the discriminator, and a nested `oneOf` would put
+ * `"is not valid under any of the given schemas"` back in the error output. Flatten it here so the
+ * committed artifact is what the agent actually needs.
+ */
+function flattenOneOf(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(flattenOneOf);
+  if (node === null || typeof node !== "object") return node;
+
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node as Record<string, unknown>)) {
+    if (key === "oneOf" && Array.isArray(value)) {
+      out[key] = value.flatMap((branch) => {
+        const flat = flattenOneOf(branch) as Record<string, unknown>;
+        const nested = flat?.oneOf;
+        // Only inline a branch that is *nothing but* a oneOf; anything else carries
+        // sibling constraints that inlining would silently drop.
+        return Array.isArray(nested) && Object.keys(flat).length === 1 ? nested : [flat];
+      });
+    } else {
+      out[key] = flattenOneOf(value);
+    }
+  }
+  return out;
+}
+
 export function buildJsonSchema(): unknown {
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -19,7 +50,10 @@ export function buildJsonSchema(): unknown {
     title: "Trace",
     description:
       "One Run's execution record. Generated from harness/src/domain/trace.ts — do not edit by hand.",
-    ...(z.toJSONSchema(TraceSchema, { target: "draft-2020-12" }) as Record<string, unknown>),
+    ...(flattenOneOf(z.toJSONSchema(TraceSchema, { target: "draft-2020-12" })) as Record<
+      string,
+      unknown
+    >),
   };
 }
 

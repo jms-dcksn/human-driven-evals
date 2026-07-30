@@ -2,18 +2,21 @@
   "runId": "run-001",
   "agentVersion": "fixture-v1",
   "question": "How many leave days do I have left this year?",
-  "subjectEmployee": "Ada Chen",
+  "subjectEmployeeId": "EMP-001",
   "steps": [
     {
       "kind": "tool_call",
       "tool": "lookup_employee",
-      "args": { "name": "Ada Chen" }
+      "args": {
+        "name": "Ada Chen"
+      }
     },
     {
       "kind": "tool_result",
       "tool": "lookup_employee",
       "ok": true,
       "result": {
+        "employeeId": "EMP-001",
         "name": "Ada Chen",
         "location": "UK",
         "employmentType": "full_time",
@@ -25,13 +28,19 @@
     {
       "kind": "tool_call",
       "tool": "search_policy",
-      "args": { "query": "annual leave carry over cap" }
+      "args": {
+        "query": "annual leave carry over cap"
+      }
     },
     {
       "kind": "tool_result",
       "tool": "search_policy",
       "ok": true,
-      "result": { "clauses": ["CL-004"] }
+      "result": {
+        "clauses": [
+          "CL-004"
+        ]
+      }
     },
     {
       "kind": "assistant",
@@ -42,7 +51,9 @@
       "text": "You have 14 days of annual leave remaining. Note that under the carry-over policy (CL-004), a maximum of 5 unused days can be carried into next year.",
       "fields": {
         "statedDays": 14,
-        "citedClauseIds": ["CL-004"],
+        "citedClauseIds": [
+          "CL-004"
+        ],
         "abstained": false
       }
     }

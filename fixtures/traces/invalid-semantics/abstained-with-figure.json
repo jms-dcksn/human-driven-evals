@@ -2,7 +2,7 @@
   "runId": "run-913",
   "agentVersion": "fixture-v1",
   "question": "Can I cash out unused leave?",
-  "subjectEmployee": "Ada Chen",
+  "subjectEmployeeId": "EMP-001",
   "steps": [
     {
       "kind": "final_answer",
