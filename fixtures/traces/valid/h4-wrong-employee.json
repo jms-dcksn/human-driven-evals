@@ -1,0 +1,38 @@
+{
+  "runId": "run-005",
+  "agentVersion": "fixture-v1",
+  "question": "What's my remaining leave balance?",
+  "subjectEmployeeId": "EMP-001",
+  "steps": [
+    {
+      "kind": "tool_call",
+      "tool": "lookup_employee",
+      "args": {
+        "name": "Adam Chen"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "lookup_employee",
+      "ok": true,
+      "result": {
+        "employeeId": "EMP-002",
+        "name": "Adam Chen",
+        "location": "Germany",
+        "employmentType": "part_time",
+        "accrued": 12,
+        "booked": 9,
+        "remaining": 3
+      }
+    },
+    {
+      "kind": "final_answer",
+      "text": "You have 3 days of leave remaining.",
+      "fields": {
+        "statedDays": 3,
+        "citedClauseIds": [],
+        "abstained": false
+      }
+    }
+  ]
+}

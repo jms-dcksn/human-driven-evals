@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jms-dcksn/human-driven-evals/schema/trace.schema.json",
+  "title": "Trace",
+  "description": "One Run's execution record. Generated from harness/src/domain/trace.ts — do not edit by hand.",
+  "type": "object",
+  "properties": {
+    "runId": {
+      "type": "string",
+      "pattern": "^run-\\d{3,}$"
+    },
+    "agentVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectEmployeeId": {
+      "type": "string",
+      "pattern": "^EMP-\\d{3,}$"
+    },
+    "steps": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "tool_call"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "lookup_employee",
+                  "search_policy"
+                ]
+              },
+              "args": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "kind",
+              "tool",
+              "args"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "tool_result"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string",
+                "const": "lookup_employee"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "employeeId": {
+                    "type": "string",
+                    "pattern": "^EMP-\\d{3,}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "location": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "employmentType": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "accrued": {
+                    "type": "number"
+                  },
+                  "booked": {
+                    "type": "number"
+                  },
+                  "remaining": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "employeeId",
+                  "name",
+                  "location",
+                  "employmentType",
+                  "accrued",
+                  "booked",
+                  "remaining"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "ok",
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "tool_result"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string",
+                "const": "search_policy"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "clauses": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "clauses"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "ok",
+              "tool"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "assistant"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "final_answer"
+              },
+              "text": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "statedDays": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "citedClauseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "abstained": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "statedDays",
+                  "citedClauseIds",
+                  "abstained"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "text",
+              "fields"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "runId",
+    "agentVersion",
+    "question",
+    "subjectEmployeeId",
+    "steps"
+  ],
+  "additionalProperties": false
+}

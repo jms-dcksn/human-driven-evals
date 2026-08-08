@@ -1,7 +1,23 @@
 # Human-Driven Evals — Design
 
 **Date:** 2026-07-20
-**Status:** Approved, ready for planning
+**Status:** ⚠️ SUPERSEDED (2026-07-26) — do not build from this document.
+
+> Replaced by [`docs/plans/2026-07-26-collaborative-build-plan.md`](../../plans/2026-07-26-collaborative-build-plan.md).
+>
+> Retained for the reasoning, which is still good. What changed, and why:
+> - **§7 Session model, §8 stack/cost — void.** This is a local single-operator harness, not a
+>   deployed public demo. See ADR-0001.
+> - **§1 domain — revised.** Still HR leave, but chosen for arithmetic and two data sources
+>   rather than stranger-legibility, and the agent now emits structured Citations. See ADR-0003.
+> - **§1 "40 pre-baked traces", §2 seeded critiques — void.** The agent is executed for real
+>   against an adversarial Handbook; failures are discovered, not planted. There is no second
+>   annotator, so Priya does not exist. See ADR-0003.
+> - **§10 "live agent execution out of scope" — reversed.** The agent is now built by hand and
+>   is the project's deliberate-practice vehicle. See ADR-0002.
+>
+> Still valid: the premise, the gated lifecycle, §4 judge execution, §5 alignment scoring,
+> §6 improvement loop, and §9's instinct to build a thin vertical slice first.
 
 ## Premise
 

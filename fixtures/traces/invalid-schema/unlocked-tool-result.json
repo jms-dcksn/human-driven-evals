@@ -1,0 +1,32 @@
+{
+  "runId": "run-904",
+  "agentVersion": "fixture-v1",
+  "question": "How many leave days do I have left?",
+  "subjectEmployeeId": "EMP-001",
+  "steps": [
+    {
+      "kind": "tool_call",
+      "tool": "lookup_employee",
+      "args": {
+        "name": "Ada Chen"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "lookup_employee",
+      "ok": true,
+      "result": {
+        "leaveRemaining": 14
+      }
+    },
+    {
+      "kind": "final_answer",
+      "text": "You have 14 days remaining.",
+      "fields": {
+        "statedDays": 14,
+        "citedClauseIds": [],
+        "abstained": false
+      }
+    }
+  ]
+}

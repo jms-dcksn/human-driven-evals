@@ -1,0 +1,20 @@
+[project]
+name = "hde-agent"
+version = "0.1.0"
+description = "The HR leave agent under evaluation. Emits Trace JSON consumed by the harness."
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.23"]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hde_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

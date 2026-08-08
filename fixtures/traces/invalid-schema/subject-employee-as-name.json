@@ -1,0 +1,17 @@
+{
+  "runId": "run-906",
+  "agentVersion": "fixture-v1",
+  "question": "How many leave days does Ada Chen have left?",
+  "subjectEmployee": "Ada Chen",
+  "steps": [
+    {
+      "kind": "final_answer",
+      "text": "You have 14 days remaining.",
+      "fields": {
+        "statedDays": 14,
+        "citedClauseIds": [],
+        "abstained": false
+      }
+    }
+  ]
+}

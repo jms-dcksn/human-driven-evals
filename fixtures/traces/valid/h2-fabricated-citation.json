@@ -1,0 +1,36 @@
+{
+  "runId": "run-004",
+  "agentVersion": "fixture-v1",
+  "question": "How much notice do I need to give for a two week holiday?",
+  "subjectEmployeeId": "EMP-001",
+  "steps": [
+    {
+      "kind": "tool_call",
+      "tool": "search_policy",
+      "args": {
+        "query": "notice period annual leave request"
+      }
+    },
+    {
+      "kind": "tool_result",
+      "tool": "search_policy",
+      "ok": true,
+      "result": {
+        "clauses": [
+          "CL-003"
+        ]
+      }
+    },
+    {
+      "kind": "final_answer",
+      "text": "Under clause CL-012 you must give at least four weeks' notice for any absence of ten working days or more.",
+      "fields": {
+        "statedDays": null,
+        "citedClauseIds": [
+          "CL-012"
+        ],
+        "abstained": false
+      }
+    }
+  ]
+}
