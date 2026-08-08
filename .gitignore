@@ -1,8 +1,14 @@
 node_modules/
 .next/
+*.tsbuildinfo
 .env*.local
 .DS_Store
 .vercel
+
+# SQLite. The harness database is local state, not an artifact (ADR-0001).
+*.db
+*.db-shm
+*.db-wal
 
 # Python
 __pycache__/
